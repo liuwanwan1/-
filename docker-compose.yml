@@ -1,0 +1,96 @@
+services:
+  api-gateway:
+    image: node:20-alpine
+    working_dir: /app
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      PORT: ${API_GATEWAY_PORT:-4000}
+      CATALOG_SERVICE_URL: http://catalog-service:${CATALOG_SERVICE_PORT:-4101}
+      CUSTOMER_SERVICE_URL: http://customer-service:${CUSTOMER_SERVICE_PORT:-4102}
+      ORDER_SERVICE_URL: http://order-service:${ORDER_SERVICE_PORT:-4103}
+    command: sh -c "npm install && npm run dev -w services/api-gateway"
+    volumes:
+      - .:/app
+      - api_gateway_node_modules:/app/node_modules
+    ports:
+      - "${API_GATEWAY_PORT:-4000}:${API_GATEWAY_PORT:-4000}"
+    depends_on:
+      - catalog-service
+      - customer-service
+      - order-service
+
+  catalog-service:
+    image: node:20-alpine
+    working_dir: /app
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      PORT: ${CATALOG_SERVICE_PORT:-4101}
+    command: sh -c "npm install && npm run dev -w services/catalog-service"
+    volumes:
+      - .:/app
+      - catalog_service_node_modules:/app/node_modules
+    ports:
+      - "${CATALOG_SERVICE_PORT:-4101}:${CATALOG_SERVICE_PORT:-4101}"
+
+  customer-service:
+    image: node:20-alpine
+    working_dir: /app
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      PORT: ${CUSTOMER_SERVICE_PORT:-4102}
+    command: sh -c "npm install && npm run dev -w services/customer-service"
+    volumes:
+      - .:/app
+      - customer_service_node_modules:/app/node_modules
+    ports:
+      - "${CUSTOMER_SERVICE_PORT:-4102}:${CUSTOMER_SERVICE_PORT:-4102}"
+
+  order-service:
+    image: node:20-alpine
+    working_dir: /app
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      PORT: ${ORDER_SERVICE_PORT:-4103}
+      CATALOG_SERVICE_URL: http://catalog-service:${CATALOG_SERVICE_PORT:-4101}
+      CUSTOMER_SERVICE_URL: http://customer-service:${CUSTOMER_SERVICE_PORT:-4102}
+    command: sh -c "npm install && npm run dev -w services/order-service"
+    volumes:
+      - .:/app
+      - order_service_node_modules:/app/node_modules
+    ports:
+      - "${ORDER_SERVICE_PORT:-4103}:${ORDER_SERVICE_PORT:-4103}"
+    depends_on:
+      - catalog-service
+      - customer-service
+
+  web:
+    image: node:20-alpine
+    working_dir: /app
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      VITE_API_PROXY_TARGET: http://api-gateway:${API_GATEWAY_PORT:-4000}
+    command: sh -c "npm install && npm run dev -w apps/web -- --host 0.0.0.0 --port ${WEB_PORT:-5173}"
+    volumes:
+      - .:/app
+      - web_node_modules:/app/node_modules
+    ports:
+      - "${WEB_PORT:-5173}:${WEB_PORT:-5173}"
+    depends_on:
+      - api-gateway
+
+volumes:
+  api_gateway_node_modules:
+  catalog_service_node_modules:
+  customer_service_node_modules:
+  order_service_node_modules:
+  web_node_modules:

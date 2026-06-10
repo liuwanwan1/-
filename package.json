@@ -1,0 +1,26 @@
+{
+  "name": "weifuwu-commerce-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Microservice based ecommerce and order management platform.",
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n gateway,catalog,customer,order,web -c cyan,green,magenta,yellow,blue \"npm:dev -w services/api-gateway\" \"npm:dev -w services/catalog-service\" \"npm:dev -w services/customer-service\" \"npm:dev -w services/order-service\" \"npm:dev -w apps/web\"",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "concurrently": "^8.2.2",
+    "typescript": "^5.5.3"
+  },
+  "engines": {
+    "node": ">=20.10"
+  }
+}
